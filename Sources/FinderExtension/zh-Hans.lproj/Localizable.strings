@@ -1,0 +1,5 @@
+"menu.openTerminal" = "在此处打开终端";
+"menu.openFolderWith" = "用 %@ 打开此文件夹";
+"error.noFolder" = "请在访达中右键点一个文件夹，或在文件夹窗口的空白处点右键，再试一次。";
+"error.openApp" = "无法打开%@。\n%@";
+"error.openFolder" = "无法打开此文件夹";

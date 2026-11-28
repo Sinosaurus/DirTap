@@ -1,0 +1,3 @@
+"CFBundleDisplayName" = "DirTap";
+"CFBundleName" = "DirTap";
+"NSAppDataUsageDescription" = "DirTap accesses settings shared with its Finder extension to import or update your menu and language choices. DirTap also needs permission to open a folder you select inside another app’s protected data container.";

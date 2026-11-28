@@ -1,0 +1,15 @@
+"install.enabledTitle" = "%@ is installed and its Finder extension is enabled";
+"install.enabledDetail" = "Open Settings to choose which apps appear when you right-click in Finder.";
+"install.pendingTitle" = "%@ is installed. Check the Finder extension.";
+"install.pendingDetail" = "%@\n\nOpen %@ Settings to manage the Finder extension at the bottom of the window.";
+"install.openSettings" = "Open %@ Settings";
+"install.failedTitle" = "Installation couldn’t finish";
+"install.openManually" = "Open %@ in Finder";
+"action.close" = "Close";
+"error.missingPayload" = "The installer is missing its app. Download a fresh copy of the installer or rebuild it.";
+"error.invalidPayload" = "The app in this installer has an unexpected bundle identifier.";
+"error.invalidFinderExtension" = "The Finder extension is missing or does not match this version. Download a fresh copy of the installer.";
+"error.occupiedDestination" = "Another item already exists at %@. Check that location before installing.";
+"error.newerVersion" = "A newer version is already installed. Open %@ to manage the extension.";
+"error.enableExtension" = "macOS hasn’t confirmed that the installed Finder extension is enabled. Turn on %@ in the list of Finder extensions.";
+"error.toolStatus" = "%@ exited with status %d.";

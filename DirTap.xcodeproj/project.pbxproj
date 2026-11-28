@@ -1,0 +1,205 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		BE0000000000000000000001 /* AppIcon.icns in Resources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000003 /* AppIcon.icns */; };
+		BE0000000000000000000002 /* FinderExtension.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = F10000000000000000000002 /* FinderExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		BE0000000000000000000003 /* AppIcon.icns in Extension Resources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000003 /* AppIcon.icns */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		DE0000000000000000000001 = {isa = PBXContainerItemProxy; containerPortal = A10000000000000000000001 /* Project object */; proxyType = 1; remoteGlobalIDString = AB0000000000000000000002; remoteInfo = FinderExtension; };
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		E10000000000000000000005 /* Embed App Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (BE0000000000000000000002 /* FinderExtension.appex in Embed App Extensions */, );
+			name = "Embed App Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		F10000000000000000000001 /* DirTap.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "DirTap.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		F10000000000000000000002 /* FinderExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = FinderExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		F10000000000000000000003 /* AppIcon.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = Assets/AppIcon.icns; sourceTree = "<group>"; };
+		F10000000000000000000004 /* Store.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Store.xcconfig; sourceTree = "<group>"; };
+		F10000000000000000000005 /* App-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "App-Info.plist"; sourceTree = "<group>"; };
+		F10000000000000000000006 /* FinderExtension-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "FinderExtension-Info.plist"; sourceTree = "<group>"; };
+		F10000000000000000000007 /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
+		F10000000000000000000008 /* FinderExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = FinderExtension.entitlements; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		BA0000000000000000000001 /* App */ = {isa = PBXFileSystemSynchronizedRootGroup; path = App; sourceTree = "<group>"; };
+		BA0000000000000000000002 /* FinderExtension */ = {isa = PBXFileSystemSynchronizedRootGroup; path = FinderExtension; sourceTree = "<group>"; };
+		BA0000000000000000000003 /* Shared */ = {isa = PBXFileSystemSynchronizedRootGroup; path = Shared; sourceTree = "<group>"; };
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXGroup section */
+		BA0000000000000000000000 = {
+			isa = PBXGroup;
+			children = (BA0000000000000000000004 /* Sources */, BA0000000000000000000005 /* Store */, F10000000000000000000003 /* AppIcon.icns */, BA0000000000000000000006 /* Products */, );
+			sourceTree = "<group>";
+		};
+		BA0000000000000000000004 /* Sources */ = {isa = PBXGroup; children = (BA0000000000000000000001, BA0000000000000000000002, BA0000000000000000000003, ); path = Sources; sourceTree = "<group>"; };
+		BA0000000000000000000005 /* Store */ = {isa = PBXGroup; children = (F10000000000000000000004, F10000000000000000000005, F10000000000000000000006, F10000000000000000000007, F10000000000000000000008, ); path = Packaging/Store; sourceTree = "<group>"; };
+		BA0000000000000000000006 /* Products */ = {isa = PBXGroup; children = (F10000000000000000000001, F10000000000000000000002, ); name = Products; sourceTree = "<group>"; };
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		AB0000000000000000000001 /* DirTap */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C10000000000000000000002;
+			buildPhases = (E10000000000000000000001 /* Sources */, E10000000000000000000002 /* Resources */, E10000000000000000000005 /* Embed App Extensions */, );
+			buildRules = ();
+			dependencies = (DE0000000000000000000002, );
+			fileSystemSynchronizedGroups = (BA0000000000000000000001 /* App */, BA0000000000000000000003 /* Shared */, );
+			name = "DirTap";
+			productName = "DirTap";
+			productReference = F10000000000000000000001;
+			productType = "com.apple.product-type.application";
+		};
+		AB0000000000000000000002 /* FinderExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C10000000000000000000003;
+			buildPhases = (E10000000000000000000003 /* Sources */, E10000000000000000000004 /* Resources */, );
+			buildRules = ();
+			dependencies = ();
+			fileSystemSynchronizedGroups = (BA0000000000000000000002 /* FinderExtension */, BA0000000000000000000003 /* Shared */, );
+			name = FinderExtension;
+			productName = FinderExtension;
+			productReference = F10000000000000000000002;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A10000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {BuildIndependentTargetsInParallel = YES; LastUpgradeCheck = 1630; };
+			buildConfigurationList = C10000000000000000000001;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (en, "zh-Hans", Base, );
+			mainGroup = BA0000000000000000000000;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = BA0000000000000000000006;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (AB0000000000000000000001 /* DirTap */, AB0000000000000000000002 /* FinderExtension */, );
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		E10000000000000000000002 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (BE0000000000000000000001 /* AppIcon.icns in Resources */, ); runOnlyForDeploymentPostprocessing = 0; };
+		E10000000000000000000004 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (BE0000000000000000000003 /* AppIcon.icns in Extension Resources */, ); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		E10000000000000000000001 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		E10000000000000000000003 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		DE0000000000000000000002 = {isa = PBXTargetDependency; target = AB0000000000000000000002 /* FinderExtension */; targetProxy = DE0000000000000000000001; };
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		C20000000000000000000011 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = F10000000000000000000004 /* Store.xcconfig */;
+			buildSettings = {
+				ONLY_ACTIVE_ARCH = "YES";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				DEBUG_INFORMATION_FORMAT = "dwarf";
+			};
+			name = Debug;
+		};
+		C20000000000000000000012 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = F10000000000000000000004 /* Store.xcconfig */;
+			buildSettings = {
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				SWIFT_COMPILATION_MODE = "wholemodule";
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+			name = Release;
+		};
+		C20000000000000000000021 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = "Packaging/Store/App.entitlements";
+				ENABLE_APP_SANDBOX = "YES";
+				INFOPLIST_FILE = "Packaging/Store/App-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(RIGHTLAUNCH_BUNDLE_ID)";
+				PRODUCT_MODULE_NAME = "DirTap";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = "NO";
+			};
+			name = Debug;
+		};
+		C20000000000000000000022 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = "Packaging/Store/App.entitlements";
+				ENABLE_APP_SANDBOX = "YES";
+				INFOPLIST_FILE = "Packaging/Store/App-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(RIGHTLAUNCH_BUNDLE_ID)";
+				PRODUCT_MODULE_NAME = "DirTap";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = "NO";
+			};
+			name = Release;
+		};
+		C20000000000000000000031 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = "YES";
+				CODE_SIGN_ENTITLEMENTS = "Packaging/Store/FinderExtension.entitlements";
+				ENABLE_APP_SANDBOX = "YES";
+				INFOPLIST_FILE = "Packaging/Store/FinderExtension-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks @executable_path/../../../../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(RIGHTLAUNCH_BUNDLE_ID).FinderExtension";
+				PRODUCT_MODULE_NAME = "TerminalHereFinder";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = "YES";
+			};
+			name = Debug;
+		};
+		C20000000000000000000032 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = "YES";
+				CODE_SIGN_ENTITLEMENTS = "Packaging/Store/FinderExtension.entitlements";
+				ENABLE_APP_SANDBOX = "YES";
+				INFOPLIST_FILE = "Packaging/Store/FinderExtension-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks @executable_path/../../../../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(RIGHTLAUNCH_BUNDLE_ID).FinderExtension";
+				PRODUCT_MODULE_NAME = "TerminalHereFinder";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = "YES";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		C10000000000000000000001 /* Build configuration list for project */ = {isa = XCConfigurationList; buildConfigurations = (C20000000000000000000011 /* Debug */, C20000000000000000000012 /* Release */, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		C10000000000000000000002 /* Build configuration list for DirTap */ = {isa = XCConfigurationList; buildConfigurations = (C20000000000000000000021 /* Debug */, C20000000000000000000022 /* Release */, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		C10000000000000000000003 /* Build configuration list for FinderExtension */ = {isa = XCConfigurationList; buildConfigurations = (C20000000000000000000031 /* Debug */, C20000000000000000000032 /* Release */, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+/* End XCConfigurationList section */
+	};
+	rootObject = A10000000000000000000001 /* Project object */;
+}

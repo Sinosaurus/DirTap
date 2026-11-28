@@ -1,0 +1,22 @@
+{
+  "build": "1.5 (10)",
+  "checked_on": "2026-11-28",
+  "checks": {
+    "demo_account": "n/a",
+    "live_backend": "n/a",
+    "review_notes": "todo",
+    "screenshots_match_build": "todo",
+    "account_deletion_device_test": "n/a",
+    "privacy_labels_match_runtime": "todo",
+    "iap_reachable_by_reviewer": "n/a"
+  },
+  "notes": {
+    "demo_account": "顺手开的全部功能均可在本机使用，无需账号。",
+    "live_backend": "访达菜单、应用配置和目录打开都在本机运行。支持与隐私页面单独部署。",
+    "review_notes": "中英文审核步骤已备于 Release/商店文案.md，待填写 App Store Connect。",
+    "screenshots_match_build": "已准备中英文设置截图，提交时须与最终发行候选核对并上传。",
+    "account_deletion_device_test": "本应用没有创建账号的功能。",
+    "privacy_labels_match_runtime": "归档含宿主和扩展的隐私清单。待复核发行候选的实际行为并填写 App Store Connect 隐私标签。",
+    "iap_reachable_by_reviewer": "本应用没有内购或订阅。"
+  }
+}

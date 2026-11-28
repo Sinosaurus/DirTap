@@ -1,0 +1,3 @@
+"CFBundleDisplayName" = "顺手开";
+"CFBundleName" = "顺手开";
+"NSAppDataUsageDescription" = "顺手开访问与访达扩展共享的数据，以导入或更新菜单和语言设置。如果你选中的文件夹位于其他应用的受保护数据目录中，打开它也需要授权。";

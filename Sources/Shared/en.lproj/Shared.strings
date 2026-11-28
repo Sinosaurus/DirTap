@@ -1,0 +1,5 @@
+"brand.name" = "DirTap";
+"language.saveError" = "The language setting couldn’t be saved. Check the app group configuration.";
+"app.terminal" = "Terminal";
+"configuration.groupUnavailable" = "The app and its Finder extension can’t access their shared settings. Check the app group entitlement in both signatures.";
+"configuration.invalidApplications" = "The menu settings are invalid. Each app needs a name and a unique bundle identifier.";

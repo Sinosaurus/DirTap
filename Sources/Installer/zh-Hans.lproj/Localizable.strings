@@ -1,0 +1,15 @@
+"install.enabledTitle" = "%@已安装，访达扩展已启用";
+"install.enabledDetail" = "打开设置，选择你想在访达右键菜单中使用的应用。";
+"install.pendingTitle" = "%@已安装，访达扩展需要确认";
+"install.pendingDetail" = "%@\n\n打开%@设置，可在窗口底部管理访达扩展。";
+"install.openSettings" = "打开%@设置";
+"install.failedTitle" = "安装未完成";
+"install.openManually" = "请从访达打开%@";
+"action.close" = "关闭";
+"error.missingPayload" = "安装器缺少应用文件，请重新下载安装器或重新构建。";
+"error.invalidPayload" = "安装包中的应用标识有误。";
+"error.invalidFinderExtension" = "安装包中的访达扩展缺失或与此版本不匹配。请重新下载安装器。";
+"error.occupiedDestination" = "安装位置已有其他项目，请检查 %@。";
+"error.newerVersion" = "已安装更新版本。请打开 %@ 管理扩展。";
+"error.enableExtension" = "系统尚未确认安装位置的扩展已启用。请在“访达”扩展列表中启用“%@”。";
+"error.toolStatus" = "%@ 退出，状态码为 %d。";

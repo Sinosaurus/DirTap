@@ -1,0 +1,5 @@
+"brand.name" = "顺手开";
+"language.saveError" = "无法保存语言设置，请检查应用组配置。";
+"app.terminal" = "终端";
+"configuration.groupUnavailable" = "无法访问应用与访达扩展的共享设置，请检查应用组签名。";
+"configuration.invalidApplications" = "菜单配置无效。每个应用都需要名称和唯一的应用标识。";

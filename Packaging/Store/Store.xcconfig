@@ -1,0 +1,20 @@
+// Choose the signed-in team in Xcode or set DEVELOPMENT_TEAM here.
+// archive-store.py also accepts per-run overrides for the team, identifiers and website.
+// Authorize the same registered App Group on both App IDs.
+RIGHTLAUNCH_BUNDLE_ID = local.mactools.TerminalHere
+RIGHTLAUNCH_APP_GROUP = group.local.mactools.TerminalHere
+// DEVELOPMENT_TEAM = YOUR_TEAM_ID
+
+MARKETING_VERSION = 1.5
+CURRENT_PROJECT_VERSION = 12
+MACOSX_DEPLOYMENT_TARGET = 15.0
+SDKROOT = macosx
+SWIFT_VERSION = 5.0
+CODE_SIGN_STYLE = Automatic
+REGISTER_APP_GROUPS = YES
+ENABLE_HARDENED_RUNTIME = YES
+ALWAYS_SEARCH_USER_PATHS = NO
+
+// Public HTTPS location of the exported Website directory. In xcconfig, write
+// https:/$()/ before the actual host so the two slashes are preserved.
+DIRTAP_WEBSITE_ROOT =

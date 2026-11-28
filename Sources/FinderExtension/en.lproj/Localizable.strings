@@ -1,0 +1,5 @@
+"menu.openTerminal" = "Open Terminal Here";
+"menu.openFolderWith" = "Open Folder with %@";
+"error.noFolder" = "Try again by right-clicking a single folder or an empty area of a folder window in Finder.";
+"error.openApp" = "Couldn’t open %@.\n%@";
+"error.openFolder" = "Couldn’t open this folder";
