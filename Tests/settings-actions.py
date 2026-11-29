@@ -13,7 +13,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--case", choices=("UI-03", "UI-04", "UI-05"))
+    cases = ("UI-03", "UI-04", "UI-05", "UI-07")
+    parser.add_argument("--case", choices=cases)
     parser.add_argument("--language", choices=("en", "zh-Hans"))
     args = parser.parse_args()
     group = "group.local.dirtap.SettingsTest." + uuid.uuid4().hex
@@ -45,14 +46,18 @@ def main():
         subprocess.run(["codesign", "--force", "--sign", "-", "--entitlements", rights, app], check=True)
         failed = []
         try:
-            for case in ([args.case] if args.case else ("UI-03", "UI-04", "UI-05")):
-                for language in ([args.language] if args.language else ("en", "zh-Hans")):
-                    try:
-                        subprocess.run([binary, case, language, group], check=True, timeout=20)
-                        print("PASS", case, language, flush=True)
-                    except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
-                        failed.append(case + "/" + language)
-                        print("FAIL", case, language, error, flush=True)
+            with tempfile.TemporaryDirectory(dir=Path.home() / "Library/Caches", prefix="dirtap-setup-") as folder:
+                for case in ([args.case] if args.case else cases):
+                    for language in ([args.language] if args.language else ("en", "zh-Hans")):
+                        phases = ("setup-cancel", "setup-skip", "setup-reopen", "setup-allow",
+                                  "setup-authorized", "setup-upgrade") if case == "UI-07" else (case,)
+                        try:
+                            for phase in phases:
+                                subprocess.run([binary, phase, language, group, folder], check=True, timeout=20)
+                            print("PASS", case, language, flush=True)
+                        except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
+                            failed.append(case + "/" + language)
+                            print("FAIL", case, language, phase, error, flush=True)
         finally:
             subprocess.run([binary, "cleanup", "en", group], check=True, timeout=10)
             if group_dir.exists():

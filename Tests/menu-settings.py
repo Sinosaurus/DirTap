@@ -20,6 +20,10 @@ SCENARIOS = {
     "CFG-05": [(EXT, "invalid")],
     "CFG-06": [(HOST, "configure"), (EXT, "menu-en"), (HOST, "switch-zh"), (EXT, "menu-zh"),
               (HOST, "switch-system"), (HOST, "read-system"), (EXT, "read-system")],
+    "CFG-07": [(HOST, "empty-domain"), (EXT, "seed-legacy"), (HOST, "read-legacy")],
+    "CFG-08": [(HOST, "seed-legacy"), (HOST, "read-legacy"), (HOST, "preference-write-failure"),
+              (HOST, "read-legacy"), (EXT, "read-legacy")],
+    "CFG-09": [(HOST, "seed-legacy"), (HOST, "preferences-without-directory"), (EXT, "read-language-en")],
     "FND-01": [(HOST, "configure"), (EXT, "menu-en")],
     "FND-02": [(HOST, "configure"), (EXT, "menu-kinds")],
     "FND-03": [(HOST, "configure"), (EXT, "menu-tags")],
@@ -27,6 +31,8 @@ SCENARIOS = {
     "SEL-02": [(HOST, "configure"), (EXT, "selection-exclusions"), (HOST, "remove-disable"), (EXT, "selection-disabled")],
     "SEL-03": [(HOST, "configure"), (EXT, "selection-stale")],
     "SEL-04": [(HOST, "configure"), (EXT, "selection-contexts")],
+    "SEL-05": [(HOST, "configure"), (EXT, "selection-hints")],
+    "SEL-06": [(HOST, "configure"), (EXT, "selection-icons")],
 }
 
 

@@ -6,6 +6,10 @@
 "settings.add" = "添加应用…";
 "settings.authorize" = "授权常用文件夹…";
 "settings.authorizeHint" = "选择一个常用目录，其中的子文件夹也会沿用这次授权。";
+"settings.setup.title" = "提前设置文件夹访问";
+"settings.setup.detail" = "要用编辑器打开项目，可以先选一个存放项目的上级文件夹。顺手开会记住它和子文件夹的只读授权。系统终端通常可直接使用。";
+"settings.setup.later" = "稍后设置";
+"settings.authorizeSaved" = "已保存文件夹授权。还可以添加其他常用目录。";
 "settings.authorizedFolder" = "已记住“%@”及其子文件夹的授权。";
 "settings.saved" = "已保存";
 "settings.loadFailure" = "无法读取应用列表";

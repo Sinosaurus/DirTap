@@ -19,6 +19,7 @@ run_suite() {
 }
 
 run_suite terminal ./Tests/terminal-open.sh
+run_suite terminal-observer python3 -B Tests/terminal-observer.py
 run_suite requests ./Tests/folder-request.sh "$installer"
 run_suite host-requests python3 Tests/host-requests.py
 run_suite menu-settings python3 Tests/menu-settings.py

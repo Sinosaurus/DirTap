@@ -46,7 +46,7 @@ def build_probe(work):
     return observer, binary
 
 
-def snapshot(observer, target):
+def snapshot(observer, target, *, visible_only=False):
     state = json.loads(subprocess.check_output([observer, "--window-ids"]))
     terminal = set(state["pids"])
     descendants = set(terminal)
@@ -65,7 +65,8 @@ def snapshot(observer, target):
     if matches.returncode not in (0, 1):
         raise RuntimeError(f"lsof exited {matches.returncode}")
     at_target = {int(line[1:]) for line in matches.stdout.splitlines() if line.startswith("p")}
-    return terminal, set(state["windows"]), set(ttys.values()), {ttys[pid] for pid in at_target if pid in ttys}
+    window_ids = state["visibleWindows"] if visible_only else state["windows"]
+    return terminal, set(window_ids), set(ttys.values()), {ttys[pid] for pid in at_target if pid in ttys}
 
 
 def run(target, selected=False):
@@ -73,7 +74,9 @@ def run(target, selected=False):
         raise SystemExit("Choose an existing folder.")
     with tempfile.TemporaryDirectory(prefix="dirtap-terminal-test-") as scratch:
         observer, binary = build_probe(Path(scratch))
-        processes, windows, sessions, _ = snapshot(observer, target)
+        # Include old off-screen windows in the baseline: activating Terminal
+        # can reveal one without creating a new window or shell.
+        processes, existing_windows, sessions, _ = snapshot(observer, target)
         print("Terminal was " + ("running" if processes else "not running") + ". Sending one folder request.", flush=True)
         mode = "--selected" if selected else "--open"
         subprocess.run([binary, mode, target], cwd=scratch, check=True, timeout=30)
@@ -83,8 +86,8 @@ def run(target, selected=False):
         new_windows = set()
         new_sessions = set()
         while True:
-            _, current_windows, current_sessions, at_target = snapshot(observer, target)
-            new_windows.update(current_windows - windows)
+            _, visible_windows, current_sessions, at_target = snapshot(observer, target, visible_only=True)
+            new_windows.update(visible_windows - existing_windows)
             new_sessions.update(current_sessions - sessions)
             if time.monotonic() >= deadline:
                 break

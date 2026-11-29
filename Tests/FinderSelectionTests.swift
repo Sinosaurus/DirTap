@@ -1,5 +1,6 @@
 import AppKit
 import FinderSync
+import UniformTypeIdentifiers
 
 // These stand-ins belong only to the menu test executable. The production
 // extension still builds its NSMenu, handles its selector, resolves the request
@@ -18,15 +19,23 @@ final class NSWorkspace {
     typealias OpenConfiguration = AppKit.NSWorkspace.OpenConfiguration
     static let shared = NSWorkspace()
     var forwarded: [URL] = []
+    var customInstall: URL?
+    var iconReads: [String] = []
     func open(_ urls: [URL], withApplicationAt app: URL, configuration: OpenConfiguration,
               completionHandler: ((NSRunningApplication?, Error?) -> Void)?) {
         forwarded += urls
         completionHandler?(nil, nil)
     }
     func urlForApplication(withBundleIdentifier bundleID: String) -> URL? {
-        AppKit.NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID)
+        if bundleID == "com.apple.finder", let customInstall { return customInstall }
+        return AppKit.NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID)
     }
-    func icon(forFile path: String) -> NSImage { AppKit.NSWorkspace.shared.icon(forFile: path) }
+    func icon(forFile path: String) -> NSImage {
+        iconReads.append(path)
+        if customInstall?.path == path { return icon(for: .application) }
+        return AppKit.NSWorkspace.shared.icon(forFile: path)
+    }
+    func icon(for type: UTType) -> NSImage { AppKit.NSWorkspace.shared.icon(for: type) }
 }
 
 private var terminalOpenings: [URL] = []
@@ -126,26 +135,65 @@ struct FinderSelectionTests {
     }
 
     func exclusions() throws {
-        let unavailable = parent.appendingPathComponent("missing-folder", isDirectory: true)
         let outside = URL(fileURLWithPath: "/Applications", isDirectory: true)
         let samples: [(String, [URL]?)] = [
             ("no values", nil), ("empty", []), ("file", [file]), ("two folders", [child, other]),
             ("mixed", [child, file]), ("application package", [package]), ("outside home", [outside]),
-            ("symbolic link", [parent.appendingPathComponent("linked")]),
-            ("missing folder", [unavailable]), ("non-file URL", [URL(string: "https://invalid.example/")!])
+            ("symbolic link", [parent.appendingPathComponent("linked", isDirectory: false)]),
+            ("non-file URL", [URL(string: "https://invalid.example/")!])
         ]
         for (name, selection) in samples {
             context.selection = selection
             try require(finder.menu(for: .contextualMenuForItems) == nil, "unexpected menu for \(name)")
         }
-        context.selection = [URL(fileURLWithPath: file.path, isDirectory: true)]
-        try require(finder.menu(for: .contextualMenuForItems) == nil, "trailing slash made a file eligible")
-        context.selection = [URL(fileURLWithPath: child.path, isDirectory: false)]
-        _ = try items(.contextualMenuForItems)
         context.selection = [child]
         try require(finder.menu(for: .contextualMenuForSidebar) == nil && finder.menu(for: .toolbarItemMenu) == nil,
                     "menu appeared in sidebar or toolbar")
         try require(terminalOpenings.isEmpty && NSWorkspace.shared.forwarded.isEmpty, "menu inspection launched an app")
+    }
+
+    func menuUsesFinderHints() throws {
+        // A missing path and a mislabeled file look like folders to Finder in
+        // these snapshots. Menu construction must not have to inspect either.
+        for entry in [parent.appendingPathComponent("missing", isDirectory: true),
+                      URL(fileURLWithPath: file.path, isDirectory: true),
+                      parent.appendingPathComponent("linked", isDirectory: true)] {
+            context.selection = [entry]
+            let item = try items(.contextualMenuForItems)[1]
+            try choose(item, on: finder)
+            try require(terminalOpenings.isEmpty && NSWorkspace.shared.forwarded.isEmpty,
+                        "uncorroborated Finder hint opened an invalid item")
+        }
+        context.selection = [URL(fileURLWithPath: child.path, isDirectory: false)]
+        try require(finder.menu(for: .contextualMenuForItems) == nil, "unmarked item was probed on right click")
+        context.target = child
+        _ = try items(.contextualMenuForItems)
+        context.target = parent
+        func notify(_ selector: String) {
+            let action = NSSelectorFromString(selector)
+            if finder.responds(to: action) { _ = finder.perform(action, with: child) }
+        }
+        notify("beginObservingDirectoryAtURL:")
+        _ = try items(.contextualMenuForItems)
+        notify("endObservingDirectoryAtURL:")
+        try require(finder.menu(for: .contextualMenuForItems) == nil, "expired Finder observation retained")
+        context.selection = [parent.appendingPathComponent("Sample.xcodeproj", isDirectory: true)]
+        try require(finder.menu(for: .contextualMenuForItems) == nil, "known package offered as a folder")
+    }
+
+    func iconsAvoidPrivateLocations() throws {
+        let workspace = NSWorkspace.shared
+        for location in [home.appendingPathComponent("Downloads/Custom Editor.app", isDirectory: true),
+                         URL(fileURLWithPath: "/System/Volumes/Data" + home.path + "/Desktop/Editor.app", isDirectory: true),
+                         URL(fileURLWithPath: "/Volumes/Example/Editor.app", isDirectory: true)] {
+            workspace.customInstall = location
+            workspace.iconReads.removeAll()
+            for kind: FIMenuKind in [.contextualMenuForItems, .contextualMenuForContainer] {
+                let choices = try items(kind)
+                try require(choices[0].image != nil && !workspace.iconReads.contains(location.path),
+                            "building the menu read an app bundle in a private location")
+            }
+        }
     }
 
     func staleSelection() throws {
@@ -204,6 +252,8 @@ struct FinderSelectionTests {
             try require(fixture.finder.menu(for: .contextualMenuForItems) == nil, "all apps disabled but selection menu remained")
         case "selection-exclusions": try fixture.exclusions()
         case "selection-contexts": try fixture.separateContexts()
+        case "selection-hints": try fixture.menuUsesFinderHints()
+        case "selection-icons": try fixture.iconsAvoidPrivateLocations()
         default: throw SelectionFailure("unknown selection test \(phase)")
         }
     }

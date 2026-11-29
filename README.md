@@ -7,7 +7,7 @@
 如果你刚克隆本仓库，请先在 Mac 上进入项目根目录，运行 `./build.sh` 生成安装器。
 
 1. 双击 `build/Install DirTap.app`（中文显示名“安装顺手开”），点“打开顺手开设置”。初次安装到 `~/Applications/DirTap.app`。升级会识别同一应用的旧副本，在目标名称可用时将它从 Foldwing（叠羽）、右启或 TerminalHere 更名为 DirTap。
-2. 在“右键菜单应用”里打开常用工具的开关。默认开启系统终端，另有 Visual Studio Code 和 iTerm2 可选。点“添加应用…”可从本机选取其他支持打开文件夹的应用。自选应用可以从列表移除。
+2. 首次打开设置，如果常用编辑器，可在“提前设置文件夹访问”里点“授权常用文件夹…”，选择存放项目的父目录。例如选择“项目”后，里面已有和新建的项目都会复用这份只读授权。只用系统终端可以点“稍后设置”。在“右键菜单应用”里打开常用工具的开关。默认开启系统终端，另有 Visual Studio Code 和 iTerm2 可选。点“添加应用…”可从本机选取其他支持打开文件夹的应用。自选应用可以从列表移除。
 3. 在访达中右键点一个文件夹，选“在此处打开终端”，工作目录就是这个文件夹。如果已经进入文件夹，右键点窗口空白处即可打开当前目录。在桌面空白处操作则打开桌面。右键点项目时，顺手开的菜单仅适用于单个普通文件夹。顺手开优先调用 macOS 的终端服务。对于其他应用，或终端服务不可用时，可在设置中点“授权常用文件夹…”，一次选择常用父目录后，其中的子目录会复用同一份只读授权。
 4. 下次更改配置时，直接打开顺手开。开关会自动保存，重新点开右键菜单即可使用新配置。窗口底部显示扩展是否启用，也可从这里进入系统扩展设置。“隐私与帮助”菜单可查阅政策、联系中美区支持，或清除已记住的文件夹授权。
 
@@ -20,7 +20,7 @@
 If you cloned this repository, run `./build.sh` from the project root on your Mac to build the installer.
 
 1. Open `build/Install DirTap.app`, then choose **Open DirTap Settings**.
-2. Turn on the apps you want to see in Finder. Terminal is enabled by default. Use **Add App…** to choose another app that opens folders.
+2. On first launch, choose **Authorize a Folder…** to grant access to the parent folder where you keep projects. Existing and future subfolders can reuse that access. If you only use Terminal, choose **Set Up Later**. Turn on the apps you want to see in Finder. Terminal is enabled by default. Use **Add App…** to choose another app that opens folders.
 3. In your home directory, right-click a single folder and choose **Open Terminal Here** or **Open Folder with …**. To open the directory you are viewing, right-click an empty area of the Finder window instead. Right-clicking an empty area of the desktop opens the Desktop folder. DirTap uses the built-in service for Terminal. For other apps, or when the service is unavailable, use **Authorize a Folder…** in Settings to choose a parent folder once for its subfolders.
 4. Use the language menu beside the globe in Settings to choose **System Default**, **简体中文**, or **English**. Your choice applies to the settings window and the next Finder menu.
 

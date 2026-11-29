@@ -25,34 +25,44 @@ enum MenuPreferences {
             guard let shared else { throw Unavailable() }
             return shared.object(forKey: key.rawValue)
         }
-        if let snapshot = UserDefaults.standard.dictionary(forKey: snapshotKey) {
+        if let snapshot = UserDefaults.standard.dictionary(forKey: snapshotKey), !snapshot.isEmpty {
             return snapshot[key.rawValue]
         }
         // Import settings from earlier builds once, including an intentionally empty app list.
-        let snapshot = storeHostSnapshot(from: try accessibleGroup())
+        let snapshot = storeHostSnapshot(from: try accessibleGroup().defaults)
         return snapshot[key.rawValue]
     }
 
     static func set(_ value: Any, for key: Key) throws {
-        let group = try accessibleGroup()
+        let (group, groupID) = try accessibleGroup()
         // If publishing is interrupted, the next host will import the committed settings.
         let host = UserDefaults.standard
+        let previousSnapshot = host.dictionary(forKey: snapshotKey)
+        let previousValue = group.object(forKey: key.rawValue)
         host.removeObject(forKey: snapshotKey)
         host.synchronize()
-        group.set(value, forKey: key.rawValue)
-        group.synchronize()
+        guard publish(value, for: key, in: groupID) else {
+            _ = publish(previousValue, for: key, in: groupID)
+            host.set(previousSnapshot, forKey: snapshotKey)
+            host.synchronize()
+            throw Unavailable()
+        }
         _ = storeHostSnapshot(from: group)
     }
 
-    private static func accessibleGroup() throws -> UserDefaults {
-        guard let groupID, let url = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: groupID) else {
+    private static func accessibleGroup() throws -> (defaults: UserDefaults, id: String) {
+        guard let groupID, let shared,
+              CFPreferencesSynchronize(groupID as CFString, kCFPreferencesCurrentUser, kCFPreferencesAnyHost) else {
             throw Unavailable()
         }
-        // A denied preferences lookup can look like a fresh installation. Verify read access
-        // before recording an empty snapshot or publishing an edit to the extension.
-        guard (try? FileManager.default.contentsOfDirectory(atPath: url.path)) != nil else { throw Unavailable() }
-        guard let shared else { throw Unavailable() }
-        return shared
+        return (shared, groupID)
+    }
+
+    private static func publish(_ value: Any?, for key: Key, in groupID: String) -> Bool {
+        let domain = groupID as CFString
+        CFPreferencesSetValue(key.rawValue as CFString, value as AnyObject?, domain,
+                              kCFPreferencesCurrentUser, kCFPreferencesAnyHost)
+        return CFPreferencesSynchronize(domain, kCFPreferencesCurrentUser, kCFPreferencesAnyHost)
     }
 
     private static func storeHostSnapshot(from group: UserDefaults) -> [String: Any] {
@@ -60,8 +70,12 @@ enum MenuPreferences {
         for key in Key.allCases {
             values[key.rawValue] = group.object(forKey: key.rawValue)
         }
-        UserDefaults.standard.set(values, forKey: snapshotKey)
-        UserDefaults.standard.synchronize()
+        // A temporarily unreadable suite can look empty. Retry migration on the next
+        // read. An explicitly saved empty application list still has a data value.
+        if !values.isEmpty {
+            UserDefaults.standard.set(values, forKey: snapshotKey)
+            UserDefaults.standard.synchronize()
+        }
         return values
     }
 }

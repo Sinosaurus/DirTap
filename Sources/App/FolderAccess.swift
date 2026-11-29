@@ -11,6 +11,12 @@ private var savedBookmarks: [Data] {
     UserDefaults.standard.array(forKey: bookmarkKey) as? [Data] ?? []
 }
 
+func hasSavedFolderAccess() -> Bool {
+    // Showing Settings only needs to know if the user already made a choice.
+    // Resolve the actual bookmark when opening a directory.
+    !savedBookmarks.isEmpty
+}
+
 private func remember(_ bookmark: Data, replacing previous: Data? = nil) {
     var bookmarks = savedBookmarks
     if let previous, let index = bookmarks.firstIndex(of: previous) {

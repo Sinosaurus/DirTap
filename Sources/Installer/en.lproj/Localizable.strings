@@ -1,7 +1,7 @@
 "install.enabledTitle" = "%@ is installed and its Finder extension is enabled";
-"install.enabledDetail" = "Open Settings to choose which apps appear when you right-click in Finder.";
+"install.enabledDetail" = "Open Settings to choose your Finder menu apps. If you use an editor, you can also grant access to a projects folder and its subfolders.";
 "install.pendingTitle" = "%@ is installed. Check the Finder extension.";
-"install.pendingDetail" = "%@\n\nOpen %@ Settings to manage the Finder extension at the bottom of the window.";
+"install.pendingDetail" = "%@\n\nOpen %@ Settings to manage the Finder extension or grant access to a projects folder.";
 "install.openSettings" = "Open %@ Settings";
 "install.failedTitle" = "Installation couldn’t finish";
 "install.openManually" = "Open %@ in Finder";

@@ -6,7 +6,7 @@ import UniformTypeIdentifiers
 @MainActor
 final class SettingsWindowController: NSWindowController {
     init() {
-        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 590, height: 450),
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 590, height: 520),
                               styleMask: [.titled, .closable, .miniaturizable, .resizable],
                               backing: .buffered, defer: false)
         window.title = L10n.text("settings.title", L10n.brand)
@@ -41,6 +41,10 @@ private struct SettingsView: View {
     @State private var language = L10n.language
     @State private var confirmForget = false
     @State private var lastAuthorizedFolder: String?
+    @AppStorage("completedFolderSetup.v1") private var completedFolderSetup = false
+    @State private var hasFolderAccess = hasSavedFolderAccess()
+
+    private var showsFolderSetup: Bool { !completedFolderSetup && !hasFolderAccess }
 
     var body: some View {
         GeometryReader { geometry in
@@ -81,23 +85,46 @@ private struct SettingsView: View {
         VStack(alignment: .leading, spacing: 0) {
             header(compact: compact)
                 .padding(.horizontal, inset)
+            if showsFolderSetup {
+                VStack(alignment: .leading, spacing: 7) {
+                    Text(L10n.text("settings.setup.title")).font(.headline).accessibilityAddTraits(.isHeader)
+                    Text(L10n.text("settings.setup.detail")).font(.callout)
+                        .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    HStack {
+                        authorizeButton.buttonStyle(.borderedProminent)
+                        Button(L10n.text("settings.setup.later")) { completedFolderSetup = true }
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(12)
+                .background(Color.accentColor.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
+                .padding(.horizontal, inset).padding(.bottom, 16)
+            }
             listHeading
                 .padding(.horizontal, inset + 2)
             appList(compact: compact)
                 .padding(.horizontal, inset)
                 .padding(.bottom, 14)
-            VStack(alignment: .leading, spacing: 5) {
-                Button(L10n.text("settings.authorize"), systemImage: "folder.badge.plus") {
-                    if let folder = authorizeFolderForReuse() {
-                        lastAuthorizedFolder = folder.lastPathComponent
-                    }
+            if !showsFolderSetup {
+                VStack(alignment: .leading, spacing: 5) {
+                    authorizeButton
+                    Text(lastAuthorizedFolder.map { L10n.text("settings.authorizedFolder", $0) }
+                         ?? L10n.text(hasFolderAccess ? "settings.authorizeSaved" : "settings.authorizeHint"))
+                        .font(.callout).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                Text(lastAuthorizedFolder.map { L10n.text("settings.authorizedFolder", $0) }
-                     ?? L10n.text("settings.authorizeHint"))
-                    .font(.callout).foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, inset + 2).padding(.bottom, 16)
             }
-            .padding(.horizontal, inset + 2).padding(.bottom, 16)
+        }
+    }
+
+    private var authorizeButton: some View {
+        Button(L10n.text("settings.authorize"), systemImage: "folder.badge.plus") {
+            if let folder = authorizeFolderForReuse() {
+                lastAuthorizedFolder = folder.lastPathComponent
+                hasFolderAccess = true
+                completedFolderSetup = true
+            }
         }
     }
 
@@ -208,6 +235,8 @@ private struct SettingsView: View {
             Button(L10n.text("help.confirm"), role: .destructive) {
                 forgetFolderAccess()
                 lastAuthorizedFolder = nil
+                hasFolderAccess = false
+                completedFolderSetup = true
             }
         } message: { Text(L10n.text("help.forgetMessage")) }
     }
@@ -280,6 +309,8 @@ private struct SettingsView: View {
     private func refresh() {
         language = L10n.language
         extensionEnabled = FIFinderSyncController.isExtensionEnabled
+        hasFolderAccess = hasSavedFolderAccess()
+        if hasFolderAccess { completedFolderSetup = true }
         do {
             applications = try MenuConfiguration.load()
             loadFailed = false

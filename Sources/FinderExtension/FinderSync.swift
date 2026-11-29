@@ -1,5 +1,6 @@
 import AppKit
 import FinderSync
+import UniformTypeIdentifiers
 
 final class FinderSync: FIFinderSync {
     // Finder sends the selector and tag back with the click. Never reassign an
@@ -28,6 +29,7 @@ final class FinderSync: FIFinderSync {
     private var backgroundTags = MenuTags()
     private var selectionTags = MenuTags()
     private var menuSelection: URL?
+    private var observedDirectories = Set<String>()
 
     override init() {
         super.init()
@@ -39,13 +41,21 @@ final class FinderSync: FIFinderSync {
         }
     }
 
+    override func beginObservingDirectory(at url: URL) {
+        observedDirectories.insert(url.path)
+    }
+
+    override func endObservingDirectory(at url: URL) {
+        observedDirectories.remove(url.path)
+    }
+
     override func menu(for menuKind: FIMenuKind) -> NSMenu? {
         let action: Selector
         switch menuKind {
         case .contextualMenuForContainer:
             action = #selector(openFolder)
         case .contextualMenuForItems:
-            let folder = selectedDirectory()
+            let folder = menuDirectory()
             if folder != menuSelection {
                 selectionTags.invalidate()
                 menuSelection = folder
@@ -64,7 +74,13 @@ final class FinderSync: FIFinderSync {
                 ? L10n.text("menu.openTerminal")
                 : L10n.text("menu.openFolderWith", app.displayName)
             let item = menu.addItem(withTitle: title, action: action, keyEquivalent: "")
-            if let icon = NSWorkspace.shared.icon(forFile: installed.path).copy() as? NSImage {
+            // Icon Services can read the application bundle. A custom editor
+            // may live on a removable volume or in a protected user folder.
+            let path = installed.path
+            let standardLocation = path.hasPrefix("/Applications/") || path.hasPrefix("/System/Applications/")
+                || path.hasPrefix("/System/Library/CoreServices/")
+            let iconSource = standardLocation ? NSWorkspace.shared.icon(forFile: path) : NSWorkspace.shared.icon(for: .application)
+            if let icon = iconSource.copy() as? NSImage {
                 icon.size = NSSize(width: 16, height: 16)
                 item.image = icon
             }
@@ -83,21 +99,32 @@ final class FinderSync: FIFinderSync {
         open(directory, with: app)
     }
 
-    private func selectedDirectory() -> URL? {
+    private func selectedItem() -> (original: URL, folder: URL)? {
         guard let urls = FIFinderSyncController.default().selectedItemURLs(), urls.count == 1,
               let url = urls.first, let home = FolderRequest.userHome,
               let request = FolderRequest.url(for: url),
               let folder = FolderRequest.directory(from: request, home: home) else { return nil }
-        // Use a fresh URL at click time, since the Finder selection may have been
-        // replaced or removed while the menu was on screen.
-        guard let type = try? folder.resourceValues(forKeys: [.isDirectoryKey, .isPackageKey]),
-              type.isDirectory == true, type.isPackage == false else { return nil }
+        return (url, folder)
+    }
+
+    private func menuDirectory() -> URL? {
+        guard let (url, folder) = selectedItem() else { return nil }
+        let target = FIFinderSyncController.default().targetedURL()
+        guard url.hasDirectoryPath || observedDirectories.contains(url.path)
+                || (target?.hasDirectoryPath == true && target?.path == url.path) else { return nil }
+        // Consult registered types by suffix. Reading the selected item's
+        // resource values here could trigger a privacy prompt on right-click.
+        let suffix = url.pathExtension
+        if !suffix.isEmpty && UTType.types(tag: suffix, tagClass: .filenameExtension, conformingTo: nil)
+            .contains(where: { $0.conforms(to: .package) }) { return nil }
         return folder
     }
 
     @objc private func openSelectedFolder(_ sender: NSMenuItem) {
         guard let app = selectionTags.app(for: sender.tag),
-              let folder = selectedDirectory(), folder == menuSelection else { return }
+              let (_, folder) = selectedItem(), folder == menuSelection,
+              let type = try? folder.resourceValues(forKeys: [.isDirectoryKey, .isPackageKey, .isSymbolicLinkKey]),
+              type.isDirectory == true, type.isPackage == false, type.isSymbolicLink == false else { return }
         open(folder, with: app)
     }
 

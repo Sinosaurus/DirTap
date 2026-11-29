@@ -101,9 +101,17 @@ struct SettingsActions {
               group.hasPrefix("group.local.dirtap.SettingsTest."), let shared = MenuPreferences.shared else {
             throw Failure("Expected the disposable test bundle")
         }
-        shared.removePersistentDomain(forName: group)
-        UserDefaults.standard.removePersistentDomain(forName: identifier)
-        if args[1] == "cleanup" { return }
+        let phase = args[1]
+        if !["setup-reopen", "setup-authorized"].contains(phase) {
+            shared.removePersistentDomain(forName: group)
+            UserDefaults.standard.removePersistentDomain(forName: identifier)
+        }
+        if phase == "cleanup" { return }
+        let folder = URL(fileURLWithPath: args[4], isDirectory: true)
+        if phase == "setup-upgrade" {
+            let grant = try folder.bookmarkData(options: [.withSecurityScope, .securityScopeAllowOnlyReadAccess])
+            UserDefaults.standard.set([grant], forKey: "authorizedFolderBookmarks")
+        }
         let app = NSApplication.shared
         app.setActivationPolicy(.accessory)
         app.finishLaunching()
@@ -134,7 +142,11 @@ struct SettingsActions {
         let add = L10n.text("settings.add")
         let remove = L10n.text("settings.remove.label", name)
         let toggle = L10n.text("settings.show.label", name)
-        switch args[1] {
+        if phase.hasPrefix("setup-") {
+            try checkSetup(phase, folder: folder, window: window)
+            return
+        }
+        switch phase {
         case "UI-03":
             NSOpenPanel.selection = nil
             try press(add, in: window)
@@ -165,6 +177,40 @@ struct SettingsActions {
         }
     }
 
+    static func checkSetup(_ phase: String, folder: URL, window: NSWindow) throws {
+        let authorize = L10n.text("settings.authorize")
+        let later = L10n.text("settings.setup.later")
+        func hasOffer() -> Bool { (try? control(later, in: window)) != nil }
+        func bookmarks() -> [Data] { UserDefaults.standard.array(forKey: "authorizedFolderBookmarks") as? [Data] ?? [] }
+        try check(NSOpenPanel.presentations == 0, "Opening settings presented a folder picker without a click")
+        _ = try control(authorize, in: window)
+        switch phase {
+        case "setup-cancel":
+            try check(hasOffer(), "First launch did not offer optional folder setup")
+            try press(authorize, in: window)
+            try check(NSOpenPanel.presentations == 1 && hasOffer() && bookmarks().isEmpty, "Cancel did not leave setup available")
+        case "setup-skip":
+            try press(later, in: window)
+            try check(!hasOffer() && NSOpenPanel.presentations == 0 && bookmarks().isEmpty, "Skip changed folder access")
+        case "setup-reopen":
+            try check(!hasOffer() && bookmarks().isEmpty, "Skipping setup was forgotten after relaunch")
+            try press(authorize, in: window)
+            try check(NSOpenPanel.presentations == 1, "Manual setup after skipping is unavailable")
+        case "setup-allow":
+            try check(hasOffer(), "Expected a fresh start before selecting the parent")
+            try press(authorize, in: window)
+            try check(hasOffer() && bookmarks().isEmpty, "Cancelling blocked the next attempt")
+            NSOpenPanel.selection = folder
+            try press(authorize, in: window)
+            try check(NSOpenPanel.presentations == 2 && !hasOffer() && bookmarks().count == 1,
+                      "Accepting the parent did not save one bookmark and finish setup")
+        case "setup-authorized", "setup-upgrade":
+            try check(!hasOffer() && bookmarks().count == 1, "The app offered first-time setup with a saved grant")
+        default: throw Failure("Unknown setup phase")
+        }
+        print("PASS", phase)
+    }
+
     static func verifyForget(in window: NSWindow, appID: String) throws {
         let key = "authorizedFolderBookmarks"
         let directory = FileManager.default.temporaryDirectory
@@ -193,6 +239,10 @@ struct SettingsActions {
         var completed = false
         openFolder(directory, with: MenuApplication(bundleID: appID, name: "TextEdit", isEnabled: true)) { completed = true }
         try check(NSOpenPanel.presentations == 1 && completed, "Access after Forget did not ask to choose a folder")
+        try check((try? control(L10n.text("settings.setup.later"), in: window)) == nil,
+                  "Forgetting access restarted first-time setup")
+        try press(L10n.text("settings.authorize"), in: window)
+        try check(NSOpenPanel.presentations == 2, "Manual setup after Forget is unavailable")
     }
 
     final class TrackingMenu: NSObject {

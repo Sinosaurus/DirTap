@@ -6,6 +6,10 @@
 "settings.add" = "Add App…";
 "settings.authorize" = "Authorize a Folder…";
 "settings.authorizeHint" = "Choose a folder once to open any project inside it.";
+"settings.setup.title" = "Set up folder access";
+"settings.setup.detail" = "To open projects in an editor, choose the folder that contains them. DirTap remembers read-only access to that folder and its subfolders. Terminal usually works without this step.";
+"settings.setup.later" = "Set Up Later";
+"settings.authorizeSaved" = "Folder access is saved. You can add another parent folder.";
 "settings.authorizedFolder" = "Access saved for “%@” and its subfolders.";
 "settings.saved" = "Saved";
 "settings.loadFailure" = "Couldn’t load the app list";

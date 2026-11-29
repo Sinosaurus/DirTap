@@ -21,15 +21,25 @@ enum TerminalIntegration {
         if CommandLine.arguments.count == 2 && CommandLine.arguments[1] == "--window-ids" {
             let pids = NSRunningApplication.runningApplications(withBundleIdentifier: TerminalFolderService.bundleID)
                 .map(\.processIdentifier)
+            // Terminal also owns offscreen layer-zero surfaces when it starts.
+            // Keep all existing IDs for the baseline so bringing an old window
+            // into view doesn't count as opening one. Record visibility separately.
             guard let windows = CGWindowListCopyWindowInfo(.optionAll, .zero) as? [[String: Any]] else {
                 throw CocoaError(.featureUnsupported)
             }
-            let ids = windows.compactMap { window -> UInt32? in
+            var ids: [UInt32] = []
+            var visibleIDs: [UInt32] = []
+            for window in windows {
                 guard let owner = window[kCGWindowOwnerPID as String] as? pid_t, pids.contains(owner),
-                      window[kCGWindowLayer as String] as? Int == 0 else { return nil }
-                return window[kCGWindowNumber as String] as? UInt32
+                      window[kCGWindowLayer as String] as? Int == 0,
+                      let id = window[kCGWindowNumber as String] as? UInt32 else { continue }
+                ids.append(id)
+                if window[kCGWindowIsOnscreen as String] as? Bool == true,
+                   let alpha = window[kCGWindowAlpha as String] as? Double, alpha > 0 {
+                    visibleIDs.append(id)
+                }
             }
-            let json = try JSONSerialization.data(withJSONObject: ["pids": pids, "windows": ids])
+            let json = try JSONSerialization.data(withJSONObject: ["pids": pids, "windows": ids, "visibleWindows": visibleIDs])
             FileHandle.standardOutput.write(json)
             return
         }

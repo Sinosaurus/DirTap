@@ -1,5 +1,17 @@
 import AppKit
 import FinderSync
+import ObjectiveC
+
+// Fail a single preference domain at its persistence boundary without changing
+// any real container permissions. All other calls go through Core Foundation.
+private var refusedDomain: String?
+func CFPreferencesSynchronize(_ domain: CFString, _ user: CFString, _ host: CFString) -> Bool {
+    if domain as String == refusedDomain,
+       CFPreferencesCopyValue("interfaceLanguage.v1" as CFString, domain, user, host) as? String == "en" {
+        return false
+    }
+    return CoreFoundation.CFPreferencesSynchronize(domain, user, host)
+}
 
 private struct CheckFailure: Error, CustomStringConvertible {
     let description: String
@@ -77,6 +89,35 @@ struct MenuSettingsTests {
         case "defaults":
             try check(try MenuConfiguration.load() == presets, "wrong initial menu or order")
             try check(L10n.language == .system, "wrong initial language")
+        case "empty-domain":
+            try check(try MenuConfiguration.load() == presets, "fresh preferences did not return defaults")
+            try check(UserDefaults.standard.object(forKey: "finderMenuSnapshot.v1") == nil,
+                      "an empty or inaccessible suite was permanently cached as a new installation")
+            // Earlier builds saved this placeholder before the suite had values.
+            // A fresh host must still discover the legacy settings seeded next.
+            UserDefaults.standard.set([String: Any](), forKey: "finderMenuSnapshot.v1")
+            UserDefaults.standard.synchronize()
+        case "preferences-without-directory":
+            // The preferences service remains accessible when a file-system
+            // inspection of the shared container would require separate consent.
+            let selector = #selector(FileManager.containerURL(forSecurityApplicationGroupIdentifier:))
+            let method = class_getInstanceMethod(FileManager.self, selector)!
+            var probes = 0
+            let unavailable: @convention(block) (FileManager, NSString) -> NSURL? = { _, _ in probes += 1; return nil }
+            let replacement = imp_implementationWithBlock(unavailable)
+            let original = method_setImplementation(method, replacement)
+            defer { method_setImplementation(method, original); imp_removeBlock(replacement) }
+            try check(try MenuConfiguration.load() == [custom], "legacy settings were not migrated via preferences")
+            try L10n.setLanguage(.english)
+            try check(probes == 0 && L10n.language == .english, "reading/writing menu settings browsed the shared container")
+        case "preference-write-failure":
+            refusedDomain = groupID
+            defer { refusedDomain = nil }
+            if case .success = Result(catching: { try L10n.setLanguage(.english) }) {
+                throw CheckFailure("a refused preferences write was reported as saved")
+            }
+            try check(L10n.language == .zhHans && (try MenuConfiguration.load()) == [custom],
+                      "failed publication discarded the host's previous settings")
         case "configure":
             try MenuConfiguration.save([custom, missing] + presets)
             try L10n.setLanguage(.english)
@@ -104,6 +145,8 @@ struct MenuSettingsTests {
             try L10n.setLanguage(.system)
         case "read-system":
             try check(L10n.language == .system, "system language setting lost on restart")
+        case "read-language-en":
+            try check(L10n.language == .english, "extension did not receive the published preference")
         case "invalid":
             try checkRejectedSettings(group: group)
         case "menu-en", "menu-zh":
@@ -122,7 +165,8 @@ struct MenuSettingsTests {
                 try check(image.size == expectedSize && image.tiffRepresentation != nil &&
                           image.tiffRepresentation == reference.tiffRepresentation, "incorrect icon for \(app.name)")
             }
-        case "prepare-selection", "selection-menu", "selection-disabled", "selection-exclusions", "selection-stale", "selection-contexts":
+        case "prepare-selection", "selection-menu", "selection-disabled", "selection-exclusions",
+             "selection-stale", "selection-contexts", "selection-hints", "selection-icons":
             try FinderSelectionTests.run(phase, root: URL(fileURLWithPath: CommandLine.arguments[3], isDirectory: true))
         case "menu-kinds":
             let finder = FinderSync()
