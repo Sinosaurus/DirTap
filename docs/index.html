@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>顺手开 · DirTap — macOS Finder Extension</title>
+  <meta name="description" content="在访达中右键文件夹或空白处，一键用终端、VS Code、iTerm2 或任意常用应用打开目录。支持 macOS 15+。" />
+  <link rel="icon" type="image/png" href="./assets/AppIcon-1024.png" />
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f6f8fc;
+      --surface: #ffffff;
+      --surface-alt: #eef2fb;
+      --ink: #141c2f;
+      --muted: #52607a;
+      --border: #dce3f0;
+      --accent: #1d57d6;
+      --accent-soft: rgba(29, 87, 214, 0.1);
+      --code-bg: #161b26;
+      --code-ink: #e6edf8;
+      --shadow: 0 12px 32px rgba(15, 25, 48, 0.08);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f131c;
+        --surface: #171d2b;
+        --surface-alt: #1e2638;
+        --ink: #e9eef8;
+        --muted: #9aa7c0;
+        --border: #2a344a;
+        --accent: #6ea0ff;
+        --accent-soft: rgba(110, 160, 255, 0.14);
+        --code-bg: #0a0d14;
+        --code-ink: #e6edf8;
+        --shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+      }
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.65 -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", system-ui, sans-serif;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      backdrop-filter: blur(12px);
+      background: color-mix(in srgb, var(--bg) 82%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; min-height: 64px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--ink); }
+    .brand img { width: 32px; height: 32px; border-radius: 8px; }
+    .nav-links { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; font-size: 14px; }
+    .lang-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .lang-btn:hover { border-color: var(--accent); }
+    .hero {
+      padding: 56px 0 36px;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 36px;
+      align-items: center;
+    }
+    @media (max-width: 860px) {
+      .hero { grid-template-columns: 1fr; padding-top: 36px; }
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 4px 12px; border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent);
+      font-size: 13px; font-weight: 600; margin-bottom: 14px;
+    }
+    h1 {
+      font-size: clamp(2rem, 4.2vw, 3rem);
+      line-height: 1.15; letter-spacing: -0.03em; margin: 0 0 14px;
+    }
+    .lead { color: var(--muted); font-size: 17px; margin: 0 0 24px; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 10px 18px; border-radius: 10px; font-weight: 600; font-size: 14px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+    }
+    .btn.primary {
+      background: var(--accent); color: #fff; border-color: var(--accent);
+    }
+    .btn:hover { text-decoration: none; opacity: 0.92; }
+    .shot-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 12px; box-shadow: var(--shadow);
+    }
+    .shot-card img { width: 100%; height: auto; display: block; border-radius: 10px; }
+    section { padding: 36px 0; }
+    h2 { font-size: 24px; letter-spacing: -0.02em; margin: 0 0 18px; }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px;
+    }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 20px;
+    }
+    .card h3 { margin: 0 0 8px; font-size: 17px; }
+    .card p { margin: 0; color: var(--muted); font-size: 14.5px; }
+    pre {
+      background: var(--code-bg); color: var(--code-ink);
+      padding: 16px 18px; border-radius: 12px; overflow-x: auto;
+      font: 13.5px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace;
+      margin: 12px 0;
+    }
+    .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .step-num {
+      display: inline-block; width: 26px; height: 26px; line-height: 26px;
+      text-align: center; border-radius: 50%; background: var(--accent-soft);
+      color: var(--accent); font-weight: 700; font-size: 13px; margin-right: 8px;
+    }
+    .arch-list {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px 22px; margin: 0; list-style: none;
+    }
+    .arch-list li { padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 14.5px; }
+    .arch-list li:last-child { border-bottom: none; }
+    .arch-list code {
+      background: var(--surface-alt); padding: 2px 6px; border-radius: 6px; font-size: 13px;
+    }
+    footer {
+      margin-top: 32px; border-top: 1px solid var(--border);
+      padding: 26px 0 42px; color: var(--muted); font-size: 14px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
+    }
+    [data-lang="en"] .i18n-zh { display: none; }
+    [data-lang="zh"] .i18n-en { display: none; }
+  </style>
+</head>
+<body data-lang="zh">
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="#">
+        <img src="./assets/AppIcon-1024.png" alt="DirTap Icon" />
+        <span class="i18n-zh">顺手开 · DirTap</span>
+        <span class="i18n-en">DirTap · 顺手开</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#features"><span class="i18n-zh">特性</span><span class="i18n-en">Features</span></a>
+        <a href="#install"><span class="i18n-zh">安装构建</span><span class="i18n-en">Install &amp; Build</span></a>
+        <a href="#architecture"><span class="i18n-zh">架构</span><span class="i18n-en">Architecture</span></a>
+        <a class="i18n-zh" href="./zh-Hans/Support.html">帮助与支持</a>
+        <a class="i18n-en" href="./en/Support.html">Support</a>
+        <a class="i18n-zh" href="./zh-Hans/Privacy.html">隐私政策</a>
+        <a class="i18n-en" href="./en/Privacy.html">Privacy</a>
+        <a href="https://github.com/Sinosaurus/DirTap" target="_blank" rel="noopener">GitHub</a>
+        <button id="langToggle" class="lang-btn" type="button">English</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div>
+        <div class="badge">
+          <span>macOS 15+</span> · <span>Finder Sync Extension</span> · <span>MIT</span>
+        </div>
+        <h1 class="i18n-zh">在访达里右键点一下，用常用工具打开目录</h1>
+        <h1 class="i18n-en">Right-click in Finder to open folders in your favorite apps</h1>
+        <p class="lead i18n-zh">
+          顺手开（DirTap）是一款原生 Swift 编写的 macOS 访达扩展。支持右键单个文件夹、窗口空白处或桌面空白处，快速启动终端、VS Code、iTerm2 或任意自选应用。
+        </p>
+        <p class="lead i18n-en">
+          DirTap is a native Swift macOS Finder Sync extension. Right-click a folder, empty Finder space, or the desktop to open it in Terminal, VS Code, iTerm2, or any custom app.
+        </p>
+        <div class="cta-row">
+          <a class="btn primary" href="#install">
+            <span class="i18n-zh">快速开始</span>
+            <span class="i18n-en">Get Started</span>
+          </a>
+          <a class="btn" href="https://github.com/Sinosaurus/DirTap" target="_blank" rel="noopener">
+            <span class="i18n-zh">查看源码</span>
+            <span class="i18n-en">View on GitHub</span>
+          </a>
+        </div>
+      </div>
+      <div class="shot-card">
+        <img id="settingsShot" src="./assets/settings-zh.png" alt="DirTap Settings Window" />
+      </div>
+    </section>
+
+    <section id="features">
+      <h2 class="i18n-zh">核心特性</h2>
+      <h2 class="i18n-en">Key Features</h2>
+      <div class="grid">
+        <article class="card">
+          <h3 class="i18n-zh">多场景右键直达</h3>
+          <h3 class="i18n-en">Context-Aware Menus</h3>
+          <p class="i18n-zh">覆盖个人主目录及子目录：右键单个文件夹打开目标目录；右键窗口空白处打开当前目录；右键桌面空白处打开桌面。</p>
+          <p class="i18n-en">Works across your home directory: right-click a single folder, empty Finder window space, or empty desktop space.</p>
+        </article>
+        <article class="card">
+          <h3 class="i18n-zh">常用工具与自定义应用</h3>
+          <h3 class="i18n-en">Built-in &amp; Custom Apps</h3>
+          <p class="i18n-zh">内置系统终端、Visual Studio Code、iTerm2 快捷开关，支持通过“添加应用…”从本机选取任意支持打开文件夹的应用。</p>
+          <p class="i18n-en">Includes toggles for Terminal, VS Code, and iTerm2, plus Add App… to pick any local app that opens folders.</p>
+        </article>
+        <article class="card">
+          <h3 class="i18n-zh">一次授权，子目录复用</h3>
+          <h3 class="i18n-en">Parent-Folder Bookmarks</h3>
+          <p class="i18n-zh">优先调用 macOS 终端服务；针对沙盒环境可预先授权常用父目录（如项目根目录），后续新建子文件夹自动复用只读授权。</p>
+          <p class="i18n-en">Uses macOS Terminal service when available, and remembers read-only security-scoped bookmarks for parent folders and their subfolders.</p>
+        </article>
+        <article class="card">
+          <h3 class="i18n-zh">原生中英双语 &amp; 一键安装包</h3>
+          <h3 class="i18n-en">Bilingual &amp; One-Command Build</h3>
+          <p class="i18n-zh">设置窗口右上角可随时切换跟随系统、简体中文或 English；自带离线测试套件与 <code>./build.sh</code> 一键构建安装器。</p>
+          <p class="i18n-en">Switch between System Default, 简体中文, and English in Settings. Includes automated regression tests and a single-command build script.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="install">
+      <h2 class="i18n-zh">本地构建与安装</h2>
+      <h2 class="i18n-en">Build &amp; Install Locally</h2>
+      <p class="i18n-zh">环境要求：macOS 15+、Xcode / macOS SDK、Swift 编译器与 Python 3。</p>
+      <p class="i18n-en">Requirements: macOS 15+, Xcode / macOS SDK, Swift toolchain, and Python 3.</p>
+      <pre><code>git clone https://github.com/Sinosaurus/DirTap.git
+cd DirTap
+./build.sh</code></pre>
+      <div class="steps">
+        <div class="card">
+          <p><span class="step-num">1</span><strong class="i18n-zh">运行安装器</strong><strong class="i18n-en">Run Installer</strong></p>
+          <p class="i18n-zh">打开 <code>build/Install DirTap.app</code>，安装至 <code>~/Applications/DirTap.app</code> 并进入顺手开设置。</p>
+          <p class="i18n-en">Open <code>build/Install DirTap.app</code> to install to <code>~/Applications/DirTap.app</code> and launch Settings.</p>
+        </div>
+        <div class="card">
+          <p><span class="step-num">2</span><strong class="i18n-zh">启用访达扩展</strong><strong class="i18n-en">Enable Extension</strong></p>
+          <p class="i18n-zh">检查设置窗口底部的扩展状态，按引导在“系统设置 → 访达扩展”中开启顺手开。</p>
+          <p class="i18n-en">Check the extension status at the bottom of Settings and enable DirTap under System Settings → Finder Extensions.</p>
+        </div>
+        <div class="card">
+          <p><span class="step-num">3</span><strong class="i18n-zh">右键打开目录</strong><strong class="i18n-en">Open from Finder</strong></p>
+          <p class="i18n-zh">勾选需要的工具后，在访达中右键任意文件夹或空白处即可立即启动。</p>
+          <p class="i18n-en">Enable your preferred apps, then right-click any folder or empty Finder area to launch immediately.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="architecture">
+      <h2 class="i18n-zh">项目结构与测试</h2>
+      <h2 class="i18n-en">Architecture &amp; Testing</h2>
+      <ul class="arch-list">
+        <li><code>Sources/App/</code> — <span class="i18n-zh">原生设置窗口（SettingsWindow.swift）、安全作用域文件夹授权（FolderAccess.swift）与隐私/支持页。</span><span class="i18n-en">Native settings UI (SettingsWindow.swift), security-scoped folder access (FolderAccess.swift), and bundled Help/Privacy pages.</span></li>
+        <li><code>Sources/FinderExtension/</code> — <span class="i18n-zh">FinderSync 扩展实现，处理单文件夹、窗口空白处与桌面空白处的右键菜单。</span><span class="i18n-en">FinderSync extension providing context menus for single folders, Finder window backgrounds, and desktop.</span></li>
+        <li><code>Sources/Shared/</code> — <span class="i18n-zh">App Group 配置同步、多语言资源与 macOS 终端服务调用封装。</span><span class="i18n-en">App Group preference sync, localization helpers, and macOS Terminal service integration.</span></li>
+        <li><code>Sources/Installer/</code> — <span class="i18n-zh">图形化一键安装/升级器（自动迁移旧版副本名称）。</span><span class="i18n-en">GUI installer &amp; upgrader handling legacy app bundle migration.</span></li>
+        <li><code>Tests/</code> — <span class="i18n-zh">离线单元测试、构建门禁与真实终端集成测试（<code>./Tests/run-all.sh</code>、<code>python3 Tests/verify.py</code>）。</span><span class="i18n-en">Offline unit tests, build gates, and live Terminal integration tests (<code>./Tests/run-all.sh</code>, <code>python3 Tests/verify.py</code>).</span></li>
+      </ul>
+    </section>
+
+    <footer>
+      <span>MIT License · © 2026 Sinosaurus</span>
+      <span>
+        <a class="i18n-zh" href="./zh-Hans/Support.html">帮助与支持</a>
+        <a class="i18n-en" href="./en/Support.html">Help &amp; Support</a>
+        ·
+        <a class="i18n-zh" href="./zh-Hans/Privacy.html">隐私政策</a>
+        <a class="i18n-en" href="./en/Privacy.html">Privacy Policy</a>
+      </span>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const btn = document.getElementById('langToggle');
+      const shot = document.getElementById('settingsShot');
+      const setLang = (lang) => {
+        document.body.setAttribute('data-lang', lang);
+        document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-Hans' : 'en');
+        btn.textContent = lang === 'zh' ? 'English' : '简体中文';
+        shot.src = lang === 'zh' ? './assets/settings-zh.png' : './assets/settings-en.png';
+      };
+      btn.addEventListener('click', () => {
+        const next = document.body.getAttribute('data-lang') === 'zh' ? 'en' : 'zh';
+        setLang(next);
+      });
+      if (navigator.language && !navigator.language.toLowerCase().startsWith('zh')) {
+        setLang('en');
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -2,6 +2,9 @@
 
 在访达里右键点一个文件夹，即可用常用应用打开它。也可以在窗口或桌面的空白处点右键，打开当前目录。支持 macOS 15 及以上版本，菜单覆盖个人主目录及其子目录。中文界面显示“顺手开”，英文界面显示“DirTap”。
 
+- 在线文档与展示：[https://sinosaurus.github.io/DirTap/](https://sinosaurus.github.io/DirTap/)
+- 开源协议：[MIT License](LICENSE)
+
 ## 安装与设置
 
 如果你刚克隆本仓库，请先在 Mac 上进入项目根目录，运行 `./build.sh` 生成安装器。
