@@ -51,7 +51,7 @@ class Links(HTMLParser):
 def verify_links(pages, hosted):
     locales = ("en", "zh-Hans")
     suffix = "" if hosted else ".lproj"
-    contacts = {"mailto:qixilian@sina.com", "mailto:shuiqing1991@gmail.com"}
+    contacts = {"https://github.com/Sinosaurus/DirTap/issues"}
     for language, other in (locales, locales[::-1]):
         for name, counterpart in (("Support", "Privacy"), ("Privacy", "Support")):
             folder = language + suffix

@@ -60,8 +60,8 @@ class PageIdentity(HTMLParser):
             self.heading = []
         elif tag == "a":
             href = attrs.get("href") or ""
-            if href.lower().startswith("mailto:"):
-                self.contacts.add(href[7:].partition("?")[0].casefold())
+            if href == "https://github.com/Sinosaurus/DirTap/issues":
+                self.contacts.add(href.casefold())
 
     def handle_endtag(self, tag):
         if tag == "h1" and self.heading is not None:
