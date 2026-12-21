@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="zh-Hans">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>顺手开 · DirTap — macOS Finder Extension</title>
-  <meta name="description" content="在访达中右键文件夹或空白处，一键用终端、VS Code、iTerm2 或任意常用应用打开目录。支持 macOS 15+。" />
+  <title>DirTap · 顺手开 — macOS Finder Extension</title>
+  <meta name="description" content="A native macOS Finder extension to open folders or the current directory in Terminal, VS Code, iTerm2, or any app of your choice." />
   <link rel="icon" type="image/png" href="./assets/AppIcon-1024.png" />
   <style>
     :root {
@@ -148,7 +148,7 @@
     [data-lang="zh"] .i18n-en { display: none; }
   </style>
 </head>
-<body data-lang="zh">
+<body data-lang="en">
   <header>
     <div class="wrap nav">
       <a class="brand" href="#">
@@ -158,14 +158,15 @@
       </a>
       <nav class="nav-links">
         <a href="#features"><span class="i18n-zh">特性</span><span class="i18n-en">Features</span></a>
-        <a href="#install"><span class="i18n-zh">安装构建</span><span class="i18n-en">Install &amp; Build</span></a>
+        <a href="#install"><span class="i18n-zh">下载与安装</span><span class="i18n-en">Download &amp; Install</span></a>
         <a href="#architecture"><span class="i18n-zh">架构</span><span class="i18n-en">Architecture</span></a>
         <a class="i18n-zh" href="./zh-Hans/Support.html">帮助与支持</a>
         <a class="i18n-en" href="./en/Support.html">Support</a>
         <a class="i18n-zh" href="./zh-Hans/Privacy.html">隐私政策</a>
         <a class="i18n-en" href="./en/Privacy.html">Privacy</a>
+        <a href="https://github.com/Sinosaurus/DirTap/releases/latest" target="_blank" rel="noopener"><span class="i18n-zh">下载</span><span class="i18n-en">Download</span></a>
         <a href="https://github.com/Sinosaurus/DirTap" target="_blank" rel="noopener">GitHub</a>
-        <button id="langToggle" class="lang-btn" type="button">English</button>
+        <button id="langToggle" class="lang-btn" type="button">简体中文</button>
       </nav>
     </div>
   </header>
@@ -185,7 +186,11 @@
           DirTap is a native Swift macOS Finder Sync extension. Right-click a folder, empty Finder space, or the desktop to open it in Terminal, VS Code, iTerm2, or any custom app.
         </p>
         <div class="cta-row">
-          <a class="btn primary" href="#install">
+          <a class="btn primary" href="https://github.com/Sinosaurus/DirTap/releases/latest" target="_blank" rel="noopener">
+            <span class="i18n-zh">下载 macOS 安装包</span>
+            <span class="i18n-en">Download for macOS</span>
+          </a>
+          <a class="btn" href="#install">
             <span class="i18n-zh">快速开始</span>
             <span class="i18n-en">Get Started</span>
           </a>
@@ -196,7 +201,7 @@
         </div>
       </div>
       <div class="shot-card">
-        <img id="settingsShot" src="./assets/settings-zh.png" alt="DirTap Settings Window" />
+        <img id="settingsShot" src="./assets/settings-en.png" alt="DirTap Settings Window" />
       </div>
     </section>
 
@@ -296,9 +301,6 @@ cd DirTap
         const next = document.body.getAttribute('data-lang') === 'zh' ? 'en' : 'zh';
         setLang(next);
       });
-      if (navigator.language && !navigator.language.toLowerCase().startsWith('zh')) {
-        setLang('en');
-      }
     })();
   </script>
 </body>

@@ -7,13 +7,16 @@
 
 Right-click a folder in Finder to open it with your favorite app, or right-click an empty area of a Finder window or the desktop to open the current directory. Supports macOS 15 and later across your home directory and its subfolders. Displays as **DirTap** in English and **顺手开** in Simplified Chinese.
 
+- Download (macOS Release): [Latest GitHub Release](https://github.com/Sinosaurus/DirTap/releases/latest)
 - Live Docs & Showcase: [https://sinosaurus.github.io/DirTap/](https://sinosaurus.github.io/DirTap/)
 - Feedback & Bug Reports: [GitHub Issues](https://github.com/Sinosaurus/DirTap/issues)
 - License: [MIT License](LICENSE)
 
+![DirTap Settings](docs/assets/settings-en.png)
+
 ## Installation & Setup
 
-If you cloned this repository, run `./build.sh` from the project root on your Mac to build the installer.
+Download the latest release archive from [GitHub Releases](https://github.com/Sinosaurus/DirTap/releases/latest), unzip it, and open `Install DirTap.app` — or build from source by running `./build.sh` from the project root on your Mac.
 
 1. Open `build/Install DirTap.app` and choose **Open DirTap Settings**. First-time installation places the app at `~/Applications/DirTap.app` (upgrades automatically migrate earlier bundle names such as Foldwing, 右启, or TerminalHere when the target name is free).
 2. On first launch, choose **Authorize a Folder…** to grant read-only access to the parent folder where you keep projects (for example, `Projects`), so existing and future subfolders can reuse that authorization. If you only use Terminal, choose **Set Up Later**. Turn on the apps you want to see in Finder—Terminal is enabled by default, with Visual Studio Code and iTerm2 available, plus **Add App…** to pick any other installed app that can open folders.

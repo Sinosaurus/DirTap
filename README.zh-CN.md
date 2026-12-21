@@ -7,13 +7,16 @@
 
 在访达里右键点一个文件夹，即可用常用应用打开它。也可以在窗口或桌面的空白处点右键，打开当前目录。支持 macOS 15 及以上版本，菜单覆盖个人主目录及其子目录。中文界面显示“顺手开”，英文界面显示“DirTap”。
 
+- 软件下载（macOS 安装包）：[GitHub Releases 最新版](https://github.com/Sinosaurus/DirTap/releases/latest)
 - 在线文档与展示：[https://sinosaurus.github.io/DirTap/](https://sinosaurus.github.io/DirTap/)
 - 问题反馈与建议：[GitHub Issues](https://github.com/Sinosaurus/DirTap/issues)
 - 开源协议：[MIT License](LICENSE)
 
+![顺手开设置界面](docs/assets/settings-zh.png)
+
 ## 安装与设置
 
-如果你刚克隆本仓库，请先在 Mac 上进入项目根目录，运行 `./build.sh` 生成安装器。
+你可以直接前往 [GitHub Releases](https://github.com/Sinosaurus/DirTap/releases/latest) 下载最新安装包解压运行 `Install DirTap.app`；如果你克隆了本仓库，也可以在 Mac 上进入项目根目录运行 `./build.sh` 生成安装器。
 
 1. 双击 `build/Install DirTap.app`（中文显示名“安装顺手开”），点“打开顺手开设置”。初次安装到 `~/Applications/DirTap.app`。升级会识别同一应用的旧副本，在目标名称可用时将它从 Foldwing（叠羽）、右启或 TerminalHere 更名为 DirTap。
 2. 首次打开设置，如果常用编辑器，可在“提前设置文件夹访问”里点“授权常用文件夹…”，选择存放项目的父目录。例如选择“项目”后，里面已有和新建的项目都会复用这份只读授权。只用系统终端可以点“稍后设置”。在“右键菜单应用”里打开常用工具的开关。默认开启系统终端，另有 Visual Studio Code 和 iTerm2 可选。点“添加应用…”可从本机选取其他支持打开文件夹的应用。自选应用可以从列表移除。
